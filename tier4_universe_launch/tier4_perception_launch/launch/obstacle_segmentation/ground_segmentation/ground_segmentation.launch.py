@@ -539,10 +539,19 @@ def launch_setup(context, *args, **kwargs):
 
     components = []
     if pipeline.use_cuda_ground_segmentation:
+        cuda_ground_segmentation_node_param_path = LaunchConfiguration(
+            "cuda_ground_segmentation_node_param_path"
+        ).perform(context)
+        if not cuda_ground_segmentation_node_param_path:
+            cuda_ground_segmentation_node_param_path = PathJoinSubstitution(
+                [
+                    FindPackageShare("autoware_ground_segmentation_cuda"),
+                    "config",
+                    "cuda_scan_ground_segmentation_filter.param.yaml",
+                ]
+            ).perform(context)
         ground_segmentation_node_param = ParameterFile(
-            param_file=LaunchConfiguration("cuda_ground_segmentation_node_param_path").perform(
-                context
-            ),
+            param_file=cuda_ground_segmentation_node_param_path,
             allow_substs=True,
         )
         components.append(
@@ -647,10 +656,7 @@ def generate_launch_description():
     )
     add_launch_arg(
         "cuda_ground_segmentation_node_param_path",
-        [
-            FindPackageShare("autoware_ground_segmentation_cuda"),
-            "/config/cuda_scan_ground_segmentation_filter.param.yaml",
-        ],
+        "",
     )
 
     set_container_executable = SetLaunchConfiguration(
